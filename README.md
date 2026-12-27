@@ -100,11 +100,13 @@ systemctl status intel-undervolt
 Resultado esperado:
 
 ```
-Active: active (exited)
+Active: inactive (dead)
 status=0/SUCCESS
 ```
 
-O undervolt será aplicado automaticamente sempre que o sistema iniciar.
+O `inactive (dead)` é o esperado: o serviço aplica os valores, termina e sai. O que confirma é o `status=0/SUCCESS`.
+
+O undervolt é aplicado sempre que o sistema inicia e também quando volta da suspensão, porque o processador esquece os valores ao suspender.
 
 ---
 
@@ -144,7 +146,7 @@ undervolt 3 'System Agent' 0
 undervolt 4 'Analog I/O' 0
 ```
 
-Valores maiores podem causar:
+Valores mais negativos podem causar:
 
 - Travamentos
 - Tela preta
@@ -152,6 +154,23 @@ Valores maiores podem causar:
 - Instabilidade do sistema
 
 Faça testes antes de aumentar o undervolt.
+
+Para aplicar o que você mudou:
+
+```bash
+sudo intel-undervolt apply
+```
+
+Se o sistema ficar instável, desligue o serviço e reinicie:
+
+```bash
+sudo systemctl disable intel-undervolt
+sudo reboot
+```
+
+Se ele travar já na inicialização, no menu do GRUB acrescente `systemd.mask=intel-undervolt.service` à linha do kernel e depois rode o `disable` acima.
+
+O instalador guarda a configuração que já existia em `/etc/intel-undervolt.conf.antes-DATA`.
 
 ---
 
